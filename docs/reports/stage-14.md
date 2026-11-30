@@ -1,9 +1,9 @@
 # Relatório — Etapa 14 — Lançamento
 
 **Data:** 2026-11-30
-**Status:** concluída no código, nos testes locais, no build, no smoke HTTP e na
-auditoria de acessibilidade com Lighthouse. Deploy real, CI, impressão e QA com
-leitor de tela continuam pendentes.
+**Status:** concluída no código, nos testes locais, no build, no smoke HTTP, na
+auditoria de acessibilidade com Lighthouse e no CI do GitHub Actions. Deploy
+real, impressão e QA com leitor de tela continuam pendentes.
 
 ## O que funciona
 
@@ -47,6 +47,10 @@ leitor de tela continuam pendentes.
 - **Migração do zero.** A primeira execução do CI revelou um BOM no início de
   `20261129000000_init/migration.sql`; o arquivo foi regravado em UTF-8 sem BOM
   e o teste de regressão impede que o problema volte.
+- **CI verde.** O workflow `CI` passou com os jobs `verify` (migração do zero,
+  lint, tipos, testes com cobertura e build) e `docker` (build da imagem), no
+  run `46460712008`. A primeira execução falhou justamente no BOM da migração
+  inicial; depois da correção, a segunda execução passou.
 
 ## Números
 
@@ -115,7 +119,6 @@ de manutenção e os cabeçalhos responderam como esperado.
 | Item                                   | Motivo                     | Como validar                                                  |
 | -------------------------------------- | -------------------------- | ------------------------------------------------------------- |
 | Deploy real com Docker/Postgres/S3     | sem Docker nesta máquina   | executar `docker-compose.prod.yml` em host de teste           |
-| CI no GitHub Actions                   | primeiro push              | acompanhar o workflow `CI` e corrigir o que falhar            |
 | Smoke pós-deploy com dados reais       | depende da infraestrutura  | seguir a seção 8 de `docs/deploy.md`                          |
 | Impressão/PDF e fidelidade dos spreads | sem impressora             | imprimir uma página por spread e conferir cores/margens       |
 | QA visual, teclado e leitor de tela    | browser sem janela visível | percorrer landing, guia, wizard e livro com NVDA/VoiceOver    |
@@ -141,8 +144,10 @@ de manutenção e os cabeçalhos responderam como esperado.
 5. **O PDF é do navegador.** A impressão usa o mesmo `SpreadCanvas`, mas a
    fidelidade final depende do driver da impressora e das fontes instaladas.
    Não há geração de PDF no servidor.
-6. **CI ainda não rodou.** O workflow existe e o push dispara a primeira
-   execução. Até lá, “verde” significa verificação local, não pipeline.
+6. **O CI passou, mas não é um deploy.** O job `docker` constrói a imagem e o
+   `verify` roda contra Postgres/Redis de serviço; nenhum dos dois sobe o
+   Compose de produção, usa S3 real ou exercita impressão. “Verde” no GitHub
+   significa build e testes, não um ambiente em produção.
 7. **Sem moderação central.** A denúncia vai para o criador. O lançamento não
    cria SLA, painel administrativo global nem recuperação de conta.
 8. **Documentação é parte do produto.** Landing, guia público, guia offline e
@@ -153,6 +158,6 @@ de manutenção e os cabeçalhos responderam como esperado.
 
 O repositório está publicado em
 <https://github.com/kisemonsk-lgtm/nosso-livro> com o histórico completo das
-etapas. O primeiro push disparou o workflow `CI`; o resultado é acompanhado no
-GitHub Actions. Como o deploy real depende de infraestrutura e segredos, a
-publicação do código não equivale a um ambiente em produção.
+etapas. O workflow `CI` passou no run `46460712008` (`verify` e `docker`). Como
+o deploy real depende de infraestrutura e segredos, a publicação do código não
+equivale a um ambiente em produção.

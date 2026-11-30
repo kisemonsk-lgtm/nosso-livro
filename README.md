@@ -566,8 +566,9 @@ Leia `docs/adr/` antes de mudar algo estrutural:
 
 Etapas 0 a 14 concluídas no código, com `npm run verify` verde: 297 testes
 passaram, 2 foram pulados, cobertura de 93,76% em statements/lines, 82,54% em
-branches e build com 64 rotas. `docker compose up`, integração com
-Postgres/S3 reais, backup real e CI ainda não foram executados nesta máquina
-(sem Docker e sem serviços reais). O QA de navegador fechou as quatro páginas
-públicas em 100/100/100 no Lighthouse. Ver `PLAN.md`, `docs/reports/`,
+branches e build com 64 rotas. O CI do GitHub Actions passou nos jobs `verify` e
+`docker`; `docker compose up` local, integração com Postgres/S3 reais e backup
+real ainda não foram executados nesta máquina (sem Docker e sem serviços
+reais). O QA de navegador fechou as quatro páginas públicas em 100/100/100 no
+Lighthouse. Ver `PLAN.md`, `docs/reports/`,
 `docs/operations.md` e `docs/deploy.md`.

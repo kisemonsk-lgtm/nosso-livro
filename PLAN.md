@@ -724,4 +724,5 @@ tests/launch.test.ts             4 testes de materiais de lançamento
 - [x] Repositório Git inicializado e enviado ao GitHub:
       <https://github.com/kisemonsk-lgtm/nosso-livro>
 - [x] README, PLAN, relatórios e guias versionados
-- [ ] CI verde no GitHub Actions — primeiro push dispara o workflow
+- [x] CI verde no GitHub Actions — `verify` e `docker` passaram no run
+      `46460712008`
