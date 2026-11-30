@@ -42,16 +42,19 @@ leitor de tela continuam pendentes.
   wizard ganhou o landmark `<main>`. As quatro páginas públicas ficaram em
   **100/100/100** no Lighthouse, sem erros de console.
 - **Testes de lançamento.** `tests/launch.test.ts` cobre o `robots.txt`, a
-  ausência de portas públicas no Compose de produção e a existência/conteúdo
-  dos guias de criador e de deploy.
+  ausência de portas públicas no Compose de produção, a existência/conteúdo dos
+  guias de criador e de deploy e a ausência de BOM nas migrações SQL.
+- **Migração do zero.** A primeira execução do CI revelou um BOM no início de
+  `20261129000000_init/migration.sql`; o arquivo foi regravado em UTF-8 sem BOM
+  e o teste de regressão impede que o problema volte.
 
 ## Números
 
 | Métrica                       | Resultado                          |
 | ----------------------------- | ---------------------------------- |
-| Testes                        | 296 passed, 2 skipped              |
+| Testes                        | 297 passed, 2 skipped              |
 | Arquivos de teste             | 38 passed, 1 skipped               |
-| Testes novos                  | 3                                  |
+| Testes novos                  | 4                                  |
 | Cobertura de statements/lines | 93,76%                             |
 | Cobertura de branches         | 82,54%                             |
 | Cobertura de funções          | 90,97%                             |
@@ -60,7 +63,7 @@ leitor de tela continuam pendentes.
 | `npm run format:check`        | verde                              |
 
 Os dois testes pulados continuam sendo os de integração que dependem de
-`TEST_DATABASE_URL`/serviços reais. A cobertura inclui os testes novos de
+`TEST_DATABASE_URL`/serviços reais. A cobertura inclui os quatro testes novos de
 lançamento.
 
 ## Lighthouse e QA de navegador
@@ -145,3 +148,11 @@ de manutenção e os cabeçalhos responderam como esperado.
 8. **Documentação é parte do produto.** Landing, guia público, guia offline e
    runbook descrevem o mesmo fluxo; divergências futuras precisam ser corrigidas
    nos três lugares, não só no README.
+
+## Publicação
+
+O repositório está publicado em
+<https://github.com/kisemonsk-lgtm/nosso-livro> com o histórico completo das
+etapas. O primeiro push disparou o workflow `CI`; o resultado é acompanhado no
+GitHub Actions. Como o deploy real depende de infraestrutura e segredos, a
+publicação do código não equivale a um ambiente em produção.

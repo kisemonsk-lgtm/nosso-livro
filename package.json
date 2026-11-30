@@ -4,6 +4,14 @@
   "private": true,
   "type": "module",
   "description": "Álbuns digitais que viram livro: histórias, fotos, música e memória.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kisemonsk-lgtm/nosso-livro.git"
+  },
+  "homepage": "https://github.com/kisemonsk-lgtm/nosso-livro#readme",
+  "bugs": {
+    "url": "https://github.com/kisemonsk-lgtm/nosso-livro/issues"
+  },
   "engines": {
     "node": ">=20.11"
   },

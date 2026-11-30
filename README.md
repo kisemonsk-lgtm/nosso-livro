@@ -3,6 +3,8 @@
 Álbuns digitais que viram livro: fotos, cartas, música e memória — entregues por
 link e QR Code, sem cadastro.
 
+Repositório: <https://github.com/kisemonsk-lgtm/nosso-livro>
+
 Este é o projeto novo, em `nosso-livro/`. O MVP anterior (`lume.`, na raiz do
 workspace) fica intacto como referência.
 
@@ -562,7 +564,7 @@ Leia `docs/adr/` antes de mudar algo estrutural:
 
 ## Estado
 
-Etapas 0 a 14 concluídas no código, com `npm run verify` verde: 296 testes
+Etapas 0 a 14 concluídas no código, com `npm run verify` verde: 297 testes
 passaram, 2 foram pulados, cobertura de 93,76% em statements/lines, 82,54% em
 branches e build com 64 rotas. `docker compose up`, integração com
 Postgres/S3 reais, backup real e CI ainda não foram executados nesta máquina

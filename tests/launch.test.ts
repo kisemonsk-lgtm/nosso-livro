@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 function readFile(relative: string): string {
@@ -41,5 +41,19 @@ describe('materiais de lançamento', () => {
     expect(deploy).toContain('/ready');
     expect(deploy).toContain('migrate deploy');
     expect(deploy).toContain('backup');
+  });
+
+  it('migrações SQL não começam com BOM', () => {
+    const root = new URL('../prisma/migrations/', import.meta.url);
+    const migrations = readdirSync(root, { withFileTypes: true }).filter((entry) =>
+      entry.isDirectory(),
+    );
+
+    expect(migrations.length).toBeGreaterThan(0);
+
+    for (const migration of migrations) {
+      const sql = readFileSync(new URL(`${migration.name}/migration.sql`, root));
+      expect(sql.subarray(0, 3), migration.name).not.toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
+    }
   });
 });

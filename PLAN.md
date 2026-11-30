@@ -21,7 +21,7 @@ testes, build) antes da próxima. Nada de stub vazio, `TODO` ou pseudocódigo.
 | 11  | Publicação      | ✅ concluída (local) | Link, QR, `/a/[token]`, rotação e `/lab/publication`; 264 testes  |
 | 12  | Exportações     | ✅ concluída (local) | Impressão/PDF, ZIP e manifesto, `/lab/export`; 271 testes         |
 | 13  | Confiança       | ✅ concluída (local) | Denúncia, retenção, headers, auditoria e `/lab/trust`; 293 testes |
-| 14  | Lançamento      | ✅ concluída (local) | Landing, guia, deploy de referência e QA final; 296 testes        |
+| 14  | Lançamento      | ✅ concluída (local) | Landing, guia, deploy de referência e QA final; 297 testes        |
 
 ## Etapa 0 — Fundação
 
@@ -671,10 +671,10 @@ scripts/backup.sh, scripts/backup.ps1        cópia de banco + storage
       TLS, CORS, observabilidade, retenção, backup, rollback e checklist
 - [x] QA de consistência: TTL público corrigido para 365 dias no README e no
       relatório da Etapa 11; `robots.txt` revisto; Prettier em todo o projeto
-- [x] 3 testes de lançamento (robots, compose de produção e existência/conteúdo
-      dos guias); `npm run verify` verde com **296 testes passed, 2 skipped**,
-      cobertura **93,76% statements/lines, 82,54% branches, 90,97% funções** e
-      build com **64 rotas**
+- [x] 4 testes de lançamento (robots, compose de produção, existência/conteúdo
+      dos guias e migrações sem BOM); `npm run verify` verde com **297 testes
+      passed, 2 skipped**, cobertura **93,76% statements/lines, 82,54% branches,
+      90,97% funções** e build com **64 rotas**
 - [x] Smoke HTTP do build final: `/`, `/como-funciona`, `/confianca`, `/criar`,
       `/lab/trust`, `/api/openapi.json`, `/robots.txt` e `/health` em 200;
       `/ready` e manutenção sem segredo em 503; `/a/*` em 500 local por tabela
@@ -716,11 +716,12 @@ public/robots.txt                allow público / disallow privado
 docs/guia-do-criador.md          guia de uso em português
 docs/deploy.md                   deploy, proxy, TLS, observabilidade
 docker-compose.prod.yml          referência de produção
-tests/launch.test.ts             3 testes de materiais de lançamento
+tests/launch.test.ts             4 testes de materiais de lançamento
 ```
 
 ## Publicação
 
-- [ ] Repositório Git inicializado e enviado ao GitHub
+- [x] Repositório Git inicializado e enviado ao GitHub:
+      <https://github.com/kisemonsk-lgtm/nosso-livro>
 - [x] README, PLAN, relatórios e guias versionados
 - [ ] CI verde no GitHub Actions — primeiro push dispara o workflow
