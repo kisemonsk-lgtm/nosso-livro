@@ -1,0 +1,391 @@
+// Nosso Livro — schema canônico.
+// Decisões de modelagem: docs/adr/0004-modelo-de-dominio.md
+// Regra: nada de PII em eventos, logs ou auditoria além do estritamente necessário.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────
+
+enum AlbumStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  DELETED
+}
+
+enum PersonRole {
+  CREATOR
+  PARTNER
+  HONOREE
+  OTHER
+}
+
+enum AssetKind {
+  IMAGE
+  AUDIO
+}
+
+enum AssetStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+enum LetterKind {
+  DEDICATION
+  EPIGRAPH
+  VOW
+  CONTRACT
+  OPEN_WHEN
+  QUOTE
+  LETTER
+  PLAYLIST_NOTE
+  COLOPHON
+  CUSTOM
+}
+
+enum ExportKind {
+  PDF
+  VIDEO
+  ZIP
+}
+
+enum ExportStatus {
+  QUEUED
+  RUNNING
+  READY
+  FAILED
+  EXPIRED
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  ACTIONED
+  DISMISSED
+}
+
+enum ActorType {
+  CREATOR
+  ADMIN
+  SYSTEM
+  ANONYMOUS
+}
+
+// ─────────────────────────────────────────────────────────────
+// Álbum e conteúdo editorial
+// ─────────────────────────────────────────────────────────────
+
+model Album {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  status          AlbumStatus @default(DRAFT)
+  publicTokenHash String?     @unique
+  publicTokenLookup String?   @unique
+  publicTokenExpiresAt DateTime?
+  editTokenHash   String      @unique
+  editTokenLookup String?     @unique
+  title           String?
+  locale          String      @default("pt-BR")
+  themeKey        String      @default("papel")
+  contentHash     String?
+  settings        Json        @default("{}")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  publishedAt     DateTime?
+  expiresAt       DateTime?
+  deletedAt       DateTime?
+
+  people    Person[]
+  chapters  Chapter[]
+  spreads   Spread[]
+  letters   Letter[]
+  assets    Asset[]
+  drafts    Draft[]
+  views     ViewEvent[]
+  reports   Report[]
+  exports   ExportJob[]
+  auditLogs AuditLog[]
+  llmUsage  LlmUsage[]
+  tracks    AlbumTrack[]
+
+  @@index([status, publishedAt])
+  @@index([deletedAt])
+}
+
+model Person {
+  id        String     @id @default(cuid())
+  albumId   String
+  role      PersonRole @default(OTHER)
+  name      String
+  relation  String?
+  order     Int        @default(0)
+  createdAt DateTime   @default(now())
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, order])
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  albumId   String
+  title     String
+  subtitle  String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  album   Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  spreads Spread[]
+
+  @@index([albumId, order])
+}
+
+model Spread {
+  id         String   @id @default(cuid())
+  albumId    String
+  chapterId  String?
+  layoutId   String
+  order      Int      @default(0)
+  locked     Boolean  @default(false)
+  data       Json     @default("{}")
+  printData  Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  album   Album    @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  chapter Chapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  letters Letter[]
+
+  @@unique([albumId, order])
+  @@index([albumId, chapterId])
+}
+
+model Letter {
+  id         String     @id @default(cuid())
+  albumId    String
+  spreadId   String?
+  kind       LetterKind @default(CUSTOM)
+  title      String?
+  body       String
+  aiAssisted Boolean    @default(false)
+  order      Int        @default(0)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  album  Album   @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  spread Spread? @relation(fields: [spreadId], references: [id], onDelete: SetNull)
+
+  @@index([albumId, kind])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Mídia
+// ─────────────────────────────────────────────────────────────
+
+model Asset {
+  id           String      @id @default(cuid())
+  albumId      String?
+  kind         AssetKind
+  status       AssetStatus @default(PENDING)
+  bucket       String
+  storageKey   String      @unique
+  originalName String?
+  mime         String
+  bytes        Int
+  width        Int?
+  height       Int?
+  durationMs   Int?
+  blurhash     String?
+  phash        String?
+  checksum     String?
+  waveform     Json?
+  attempts     Int         @default(0)
+  error        String?
+  processedAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  album    Album?         @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  variants AssetVariant[]
+  albumTracks AlbumTrack[]
+
+  @@index([albumId, kind])
+  @@index([status])
+}
+
+model AssetVariant {
+  id         String   @id @default(cuid())
+  assetId    String
+  label      String
+  format     String
+  width      Int?
+  height     Int?
+  storageKey String   @unique
+  bytes      Int
+  createdAt  DateTime @default(now())
+
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, label, format])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Rascunho e tokens
+// ─────────────────────────────────────────────────────────────
+
+model Draft {
+  id         String   @id @default(cuid())
+  albumId    String?
+  cookieHash String   @unique
+  payload    Json     @default("{}")
+  revision   Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  expiresAt  DateTime
+
+  album Album? @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Entrega, métricas e moderação
+// ─────────────────────────────────────────────────────────────
+
+model ViewEvent {
+  id          String   @id @default(cuid())
+  albumId     String
+  occurredAt  DateTime @default(now())
+  deviceClass String?
+  referrerHost String?
+  countryCode String?
+  // Nunca: IP, e-mail, user-agent completo, fingerprint.
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, occurredAt])
+}
+
+model Report {
+  id             String       @id @default(cuid())
+  albumId        String
+  reason         String
+  details        String?
+  status         ReportStatus @default(OPEN)
+  resolutionNote String?
+  createdAt      DateTime     @default(now())
+  resolvedAt     DateTime?
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  actorType  ActorType
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json      @default("{}")
+  createdAt  DateTime  @default(now())
+
+  album   Album? @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  albumId String?
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model LlmUsage {
+  id           String   @id @default(cuid())
+  albumId      String?
+  provider     String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  costMicros   Int      @default(0)
+  contextHash  String
+  createdAt    DateTime @default(now())
+
+  album Album? @relation(fields: [albumId], references: [id], onDelete: SetNull)
+
+  @@index([albumId, createdAt])
+  @@index([contextHash])
+}
+
+model ExportJob {
+  id        String       @id @default(cuid())
+  albumId   String
+  kind      ExportKind
+  status    ExportStatus @default(QUEUED)
+  progress  Int          @default(0)
+  outputKey String?
+  error     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  expiresAt DateTime?
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@index([albumId, kind])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Música
+// ─────────────────────────────────────────────────────────────
+
+model MusicTrack {
+  id         String   @id @default(cuid())
+  title      String
+  artist     String
+  license    String
+  licenseUrl String?
+  audioKey   String   @unique
+  durationMs Int
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  albums AlbumTrack[]
+}
+
+model AlbumTrack {
+  id         String   @id @default(cuid())
+  albumId    String
+  trackId    String?
+  assetId    String?
+  title      String?
+  artist     String?
+  license    String?
+  licenseUrl String?
+  clipKey    String?
+  order      Int      @default(0)
+  gainDb     Float    @default(0)
+  startMs    Int      @default(0)
+  endMs      Int?
+  fadeInMs   Int      @default(1200)
+  fadeOutMs  Int      @default(2000)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  album Album       @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  track MusicTrack? @relation(fields: [trackId], references: [id], onDelete: Restrict)
+  asset Asset?      @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@unique([albumId, order])
+  @@index([trackId])
+  @@index([assetId])
+}

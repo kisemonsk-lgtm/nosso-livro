@@ -1,0 +1,134 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(1.5rem, 5vw, 4rem) clamp(1rem, 5vw, 4rem) 4rem;
+  font-family: var(--font-serif);
+}
+
+.header,
+.content,
+.footer {
+  width: min(52rem, 100%);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.eyebrow {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 8vw, 5rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.lede {
+  max-width: 42rem;
+  margin: 1.3rem 0 0;
+  font-size: clamp(1rem, 2vw, 1.14rem);
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 84%, var(--muted));
+}
+
+.content {
+  margin-top: 3rem;
+  display: grid;
+  gap: 2rem;
+}
+
+.section {
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sectionTitle {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section p {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--ink) 88%, var(--muted));
+}
+
+.section code {
+  padding: 0.08em 0.32em;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--paper-deep);
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+}
+
+.list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0 0 0.9rem;
+  padding-left: 1.1rem;
+  font-size: 0.98rem;
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 86%, var(--muted));
+}
+
+.list strong {
+  color: var(--ink);
+}
+
+.note {
+  padding: 0.65rem 0.8rem;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+  font-family: var(--font-sans);
+  font-size: 0.78rem !important;
+  line-height: 1.6 !important;
+}
+
+.footer {
+  margin-top: 3rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.footer p {
+  margin: 0 0 0.6rem;
+}
+
+.footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}

@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /como-funciona
+Allow: /confianca
+Disallow: /a/
+Disallow: /api/
+Disallow: /criar
+Disallow: /imprimir
+Disallow: /lab/
+Disallow: /ready
+Disallow: /health

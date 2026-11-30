@@ -1,0 +1,33 @@
+import {
+  albumView,
+  api,
+  editToken,
+  enforceRateLimit,
+  getServices,
+  jsonResponse,
+  LIMITS,
+} from '@/server/route-helpers';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+type Context = { params: Promise<{ id: string }> };
+
+export async function POST(request: Request, context: Context) {
+  return api(async () => {
+    const { id } = await context.params;
+    const services = getServices();
+
+    await enforceRateLimit(
+      services.limiter,
+      request,
+      services.env.APP_SECRET,
+      'album-publish',
+      LIMITS.publish.limit,
+      LIMITS.publish.windowMs,
+    );
+
+    const album = await services.albums.unpublish(id, editToken(request));
+    return jsonResponse({ album: albumView(album) });
+  });
+}
